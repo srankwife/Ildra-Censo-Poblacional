@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Censo Poblacional — Ildra</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1209;
+    --parchment: #f2e8d0;
+    --parchment-light: #faf4e4;
+    --gold: #b8860b;
+    --gold-light: #d4a017;
+    --gold-bright: #f0c040;
+    --red: #8b1a1a;
+    --green: #2d5a1b;
+    --blue-dark: #1a2a4a;
+    --border: #8b6914;
+    --shadow: rgba(80,40,0,0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #2a1f0e;
+    min-height: 100vh;
+    font-family: 'IM Fell English', serif;
+    color: var(--ink);
+    padding: 2rem 1rem;
+  }
+  .scroll-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--parchment);
+    border: 3px solid var(--border);
+    border-radius: 4px;
+    box-shadow: 0 0 60px var(--shadow), inset 0 0 80px rgba(180,140,60,0.08);
+    padding: 2.5rem 2.5rem 3rem;
+  }
+  /* HEADER */
+  .header {
+    text-align: center;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .header-ornament { font-size: 1.1rem; color: var(--gold); letter-spacing: 0.3em; margin-bottom: 0.5rem; }
+  h1 {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(1.3rem, 4vw, 2rem);
+    color: var(--blue-dark);
+    line-height: 1.2;
+    margin-bottom: 0.3rem;
+  }
+  .subtitle { font-style: italic; color: var(--gold); font-size: 0.95rem; }
+  .week-display {
+    display: inline-block;
+    margin-top: 0.8rem;
+    background: var(--blue-dark);
+    color: var(--gold-bright);
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    padding: 0.3rem 1.2rem;
+    border-radius: 2px;
+    border: 1px solid var(--gold);
+  }
+  /* SECTIONS */
+  .section {
+    margin-bottom: 1.8rem;
+    background: rgba(255,255,255,0.25);
+    border: 1px solid rgba(139,105,20,0.3);
+    border-radius: 3px;
+    padding: 1.2rem 1.4rem;
+  }
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--blue-dark);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.9rem; }
+  @media (max-width: 580px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .scroll-wrap { padding: 1.5rem 1.2rem 2rem; }
+  }
+  /* FORM */
+  label {
+    display: block;
+    font-size: 0.78rem;
+    font-family: 'Cinzel', serif;
+    color: var(--blue-dark);
+    margin-bottom: 0.3rem;
+    letter-spacing: 0.04em;
+  }
+  input[type="number"], select {
+    width: 100%;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: var(--parchment-light);
+    font-family: 'IM Fell English', serif;
+    font-size: 0.95rem;
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="number"]:focus, select:focus {
+    outline: none;
+    border-color: var(--gold-light);
+    box-shadow: 0 0 0 2px rgba(184,134,11,0.2);
+  }
+  select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%238b6914'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    padding-right: 2rem;
+  }
+  input[readonly] { background: rgba(0,0,0,0.06); cursor: not-allowed; color: #666; }
+  .hint { font-size: 0.72rem; font-style: italic; color: #888; margin-top: 0.25rem; }
+  /* MO TABLE */
+  .mo-table { width: 100%; border-collapse: collapse; margin-top: 0.3rem; }
+  .mo-table th {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: var(--blue-dark);
+    text-align: left;
+    padding: 0.3rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(139,105,20,0.08);
+  }
+  .mo-table td {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.88rem;
+    border-bottom: 1px solid rgba(139,105,20,0.15);
+    vertical-align: middle;
+  }
+  .mo-table tr:last-child td { border-bottom: none; }
+  .mo-table input[type="number"] { padding: 0.25rem 0.4rem; font-size: 0.85rem; }
+  .mo-table input[type="text"] {
+    width: 100%;
+    padding: 0.25rem 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: var(--parchment-light);
+    font-family: 'IM Fell English', serif;
+    font-size: 0.85rem;
+    color: var(--ink);
+  }
+  .mo-table input[type="text"]:focus { outline: none; border-color: var(--gold-light); }
+  .btn-small {
+    padding: 0.2rem 0.5rem;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-family: 'Cinzel', serif;
+  }
+  .btn-add {
+    margin-top: 0.6rem;
+    padding: 0.3rem 0.8rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--blue-dark);
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.2s;
+  }
+  .btn-add:hover { background: rgba(139,105,20,0.12); }
+  /* MO BAR */
+  .mo-bar-wrap { margin-top: 1rem; }
+  .mo-bar-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    display: flex;
+    justify-content: space-between;
+    color: #666;
+    margin-bottom: 0.25rem;
+  }
+  .mo-bar-outer {
+    height: 10px;
+    background: rgba(139,105,20,0.15);
+    border: 1px solid rgba(139,105,20,0.3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .mo-bar-inner {
+    height: 100%;
+    background: linear-gradient(to right, var(--green), #4a9a30);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .mo-bar-inner.warn { background: linear-gradient(to right, var(--gold), var(--gold-light)); }
+  .mo-bar-inner.danger { background: linear-gradient(to right, var(--red), #c0392b); }
+  /* CALCULATE BTN */
+  .btn-calc {
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--blue-dark);
+    color: var(--gold-bright);
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    border: 2px solid var(--gold);
+    border-radius: 3px;
+    cursor: pointer;
+    margin: 1.5rem 0 0.5rem;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-calc:hover { background: #2a3f6a; }
+  .btn-calc:active { transform: scale(0.99); }
+  /* RESULTS */
+  .divider { border: none; border-top: 1px solid rgba(139,105,20,0.25); margin: 1.5rem 0; }
+  .result-block {
+    margin-bottom: 1.2rem;
+    padding: 1.1rem 1.4rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: rgba(255,255,255,0.35);
+  }
+  .result-block.danger { border-color: var(--red); background: rgba(139,26,26,0.06); }
+  .result-block.ok    { border-color: var(--green); background: rgba(45,90,27,0.06); }
+  .result-block.warn  { border-color: var(--gold); background: rgba(184,134,11,0.06); }
+  .result-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #666;
+    margin-bottom: 0.7rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px dashed rgba(139,105,20,0.3);
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.25rem 0;
+    font-size: 0.92rem;
+    border-bottom: 1px dotted rgba(139,105,20,0.15);
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-label { color: #666; font-style: italic; }
+  .result-value { font-family: 'Cinzel', serif; font-weight: 600; font-size: 0.95rem; color: var(--blue-dark); }
+  .result-value.big { font-size: 1.25rem; color: var(--ink); }
+  .result-value.danger { color: var(--red); }
+  .result-value.ok     { color: var(--green); }
+  .result-value.warn   { color: #8b6914; }
+  /* FICHA */
+  .ficha-box {
+    margin-top: 0.5rem;
+    background: var(--ink);
+    color: var(--parchment);
+    border: 1px solid var(--gold);
+    border-radius: 3px;
+    padding: 1.1rem 1.3rem;
+    font-size: 0.82rem;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    font-family: 'IM Fell English', serif;
+  }
+  .ficha-box .fc { color: var(--gold-bright); font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.1em; }
+  /* BOTTOM CONTROLS */
+  .bottom-controls {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+  }
+  .btn-next {
+    flex: 1;
+    padding: 0.75rem;
+    background: var(--green);
+    color: #e8f5e0;
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    border: 1px solid #4a8a2a;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-next:hover { background: #3a7a20; }
+  .btn-copy {
+    padding: 0.75rem 1rem;
+    background: var(--blue-dark);
+    color: var(--gold-bright);
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    border: 1px solid var(--gold);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-copy:hover { background: #2a3f6a; }
+  .btn-reset {
+    padding: 0.75rem 1rem;
+    background: transparent;
+    color: var(--red);
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    border: 1px solid var(--red);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-reset:hover { background: rgba(139,26,26,0.08); }
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    margin-left: 0.4rem;
+  }
+  .tag-danger { background: var(--red); color: #fff; }
+  .tag-ok     { background: var(--green); color: #fff; }
+  .tag-warn   { background: var(--gold); color: #fff; }
+  .tag-info   { background: var(--blue-dark); color: var(--gold-bright); }
+  /* HISTORIAL */
+  .history-section { margin-top: 1.5rem; }
+  #history-list { list-style: none; }
+  #history-list li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px dotted rgba(139,105,20,0.2);
+    font-size: 0.82rem;
+  }
+  #history-list li:nth-child(odd) { background: rgba(255,255,255,0.2); }
+  .hist-week { font-family: 'Cinzel', serif; font-size: 0.72rem; color: var(--gold); min-width: 55px; }
+  .hist-pob  { font-family: 'Cinzel', serif; font-size: 0.82rem; min-width: 90px; }
+</style>
+</head>
+<body>
+<div class="scroll-wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-ornament">✦ ✦ ✦</div>
+    <h1>Censo Poblacional</h1>
+    <div class="subtitle">Ildra — Registro Semanal</div>
+    <div class="week-display" id="week-label">Semana 1</div>
+  </div>
+
+  <!-- SECCIÓN 1: ASENTAMIENTO -->
+  <div class="section">
+    <div class="section-title"><span>🏘️</span> Tipo de Asentamiento</div>
+    <div class="grid-2">
+      <div>
+        <label>Asentamiento Principal</label>
+        <select id="tipo-asent" onchange="updateCapacidades()">
+          <option value="campamento">🏕️ Campamento (50–200 hab.)</option>
+          <option value="aldea">🏡 Aldea (201–1,000 hab.)</option>
+          <option value="pueblo" selected>🏘️ Pueblo (1,001–5,000 hab.)</option>
+          <option value="ciudad">🏙️ Ciudad / Urbe (5,001–25,000 hab.)</option>
+        </select>
+      </div>
+      <div>
+        <label>Capacidad Máxima de Habitantes (CAP)</label>
+        <input type="number" id="cap-max" value="5000" min="1">
+        <div class="hint">Puedes ajustar si tienes varias estructuras civiles</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN 2: POBLACIÓN -->
+  <div class="section">
+    <div class="section-title"><span>👥</span> Población Actual</div>
+    <div class="grid-3">
+      <div>
+        <label>Población Actual (POB)</label>
+        <input type="number" id="pob-actual" value="3000" min="0">
+      </div>
+      <div>
+        <label>Hospital</label>
+        <select id="hospital">
+          <option value="0">Sin Hospital</option>
+          <option value="50" selected>🏥 Hospital Pequeño (+50)</option>
+          <option value="150">🏥 Hospital Medio (+150)</option>
+          <option value="500">🏥 Hospital Grande (+500)</option>
+        </select>
+      </div>
+      <div>
+        <label>Régimen Fiscal (Impuestos)</label>
+        <select id="impuestos">
+          <option value="2">🟢 Bajos (×2 crecimiento)</option>
+          <option value="1" selected>⚪ Normales (×1 crecimiento)</option>
+          <option value="0">🔴 Altos (×0 sin crecimiento)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN 3: ALIMENTOS -->
+  <div class="section">
+    <div class="section-title"><span>🌾</span> Alimentos</div>
+    <div class="grid-2">
+      <div>
+        <label>MP (Materias Primas) de Alimentos disponibles esta semana</label>
+        <input type="number" id="mp-ali" value="100" min="0">
+      </div>
+      <div>
+        <label>Penalización heredada de semana anterior (%)</label>
+        <input type="number" id="pen-prod" value="0" min="0" max="100">
+        <div class="hint">Si hubo escasez la semana pasada, pon el % aquí. Si no, déjalo en 0.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN 4: MANO DE OBRA -->
+  <div class="section">
+    <div class="section-title"><span>🛠️</span> Asignación de Mano de Obra (MO)</div>
+    <div class="grid-2" style="margin-bottom:0.9rem">
+      <div>
+        <label>MO (Mano de Obra) Máxima del Asentamiento</label>
+        <input type="number" id="mo-max" value="1200" readonly>
+        <div class="hint">Se define automáticamente por el tipo de asentamiento</div>
+      </div>
+      <div>
+        <label>Soldados Activos en el Ejército</label>
+        <input type="number" id="soldados" value="0" min="0" oninput="updateMoBar()">
+      </div>
+    </div>
+
+    <table class="mo-table">
+      <thead>
+        <tr>
+          <th style="width:42%">Nombre de la Estructura</th>
+          <th style="width:28%">Tamaño</th>
+          <th style="width:20%">MO Asignada</th>
+          <th style="width:10%"></th>
+        </tr>
+      </thead>
+      <tbody id="mo-tbody">
+        <tr>
+          <td><input type="text" value="Complejo Minero Grande"></td>
+          <td>
+            <select>
+              <option value="200" selected>Grande (200 MO)</option>
+              <option value="50">Mediana (50 MO)</option>
+              <option value="10">Pequeña (10 MO)</option>
+            </select>
+          </td>
+          <td><input type="number" class="mo-val" value="200" min="0" oninput="updateMoBar()"></td>
+          <td><button class="btn-small" onclick="removeRow(this)">✕</button></td>
+        </tr>
+        <tr>
+          <td><input type="text" value="Mercado Mediano x2"></td>
+          <td>
+            <select>
+              <option value="200">Grande (200 MO)</option>
+              <option value="50" selected>Mediana (50 MO)</option>
+              <option value="10">Pequeña (10 MO)</option>
+            </select>
+          </td>
+          <td><input type="number" class="mo-val" value="100" min="0" oninput="updateMoBar()"></td>
+          <td><button class="btn-small" onclick="removeRow(this)">✕</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <button class="btn-add" onclick="addMoRow()">+ Añadir Estructura</button>
+
+    <div class="mo-bar-wrap">
+      <div class="mo-bar-label">
+        <span>MO Utilizada</span>
+        <span id="mo-bar-text">— / —</span>
+      </div>
+      <div class="mo-bar-outer">
+        <div class="mo-bar-inner" id="mo-bar" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTÓN PRINCIPAL -->
+  <button class="btn-calc" onclick="calcular()">⚔ Calcular Censo Semanal ⚔</button>
+
+  <!-- RESULTADOS -->
+  <div id="results" style="display:none">
+    <hr class="divider">
+
+    <div class="result-block" id="res-crecimiento">
+      <div class="result-title">📈 Crecimiento Poblacional</div>
+      <div class="result-row">
+        <span class="result-label">Crecimiento natural (5% × modificador fiscal)</span>
+        <span class="result-value" id="r-crec-nat">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Bonus Hospital</span>
+        <span class="result-value" id="r-hosp">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Crecimiento total esta semana</span>
+        <span class="result-value big" id="r-crec-total">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Nueva población (tras crecimiento)</span>
+        <span class="result-value big" id="r-pob-nueva">—</span>
+      </div>
+    </div>
+
+    <div class="result-block" id="res-alimentos">
+      <div class="result-title">🌾 Consumo de Alimentos</div>
+      <div class="result-row">
+        <span class="result-label">Alimentos requeridos esta semana</span>
+        <span class="result-value" id="r-ali-req">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Alimentos disponibles</span>
+        <span class="result-value" id="r-ali-disp">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Balance neto de alimentos</span>
+        <span class="result-value big" id="r-ali-neto">—</span>
+      </div>
+    </div>
+
+    <div class="result-block danger" id="res-escasez" style="display:none">
+      <div class="result-title">💀 Escasez — Consecuencias</div>
+      <div class="result-row">
+        <span class="result-label">Déficit de alimentos</span>
+        <span class="result-value danger" id="r-deficit">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Habitantes perdidos (muertes / deserción)</span>
+        <span class="result-value danger" id="r-muertes">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Penalización a producción (próxima semana)</span>
+        <span class="result-value danger" id="r-pen-next">—</span>
+      </div>
+    </div>
+
+    <div class="result-block" id="res-final">
+      <div class="result-title">✦ Resultado Final de la Semana</div>
+      <div class="result-row">
+        <span class="result-label">Población Final</span>
+        <span class="result-value big" id="r-pob-final">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Capacidad máxima del asentamiento</span>
+        <span class="result-value" id="r-cap">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Espacio libre en el asentamiento</span>
+        <span class="result-value" id="r-espacio">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Ejército máximo permitido (10% de POB)</span>
+        <span class="result-value" id="r-ej-max">—</span>
+      </div>
+    </div>
+
+    <div class="result-block" id="res-mo">
+      <div class="result-title">🛠️ Mano de Obra</div>
+      <div class="result-row">
+        <span class="result-label">MO Máxima del asentamiento</span>
+        <span class="result-value" id="r-mo-max">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">MO ocupada por el ejército</span>
+        <span class="result-value danger" id="r-mo-sold">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">MO asignada a estructuras</span>
+        <span class="result-value" id="r-mo-asig">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">MO Libre (disponible para proyectos)</span>
+        <span class="result-value big" id="r-mo-libre">—</span>
+      </div>
+      <div class="result-row" id="r-acelerador-row" style="display:none">
+        <span class="result-label">Potencial acelerador de obras (toda MO libre)</span>
+        <span class="result-value ok" id="r-acelerador">—</span>
+      </div>
+    </div>
+
+    <!-- FICHA PARA ROL -->
+    <div class="result-block">
+      <div class="result-title">📜 Ficha de Censo — Para Copiar al Rol</div>
+      <div class="ficha-box" id="ficha-texto"></div>
+    </div>
+
+    <!-- CONTROLES INFERIORES -->
+    <div class="bottom-controls">
+      <button class="btn-next" onclick="pasarSiguiente()">⟶ Pasar a Semana Siguiente</button>
+      <button class="btn-copy" onclick="copiarFicha()">📋 Copiar Ficha</button>
+      <button class="btn-reset" onclick="resetForm()">↺ Reiniciar</button>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="history-section">
+      <hr class="divider">
+      <div class="section-title"><span>📖</span> Historial de Semanas</div>
+      <ul id="history-list"></ul>
+    </div>
+  </div><!-- fin #results -->
+
+</div><!-- fin .scroll-wrap -->
+
+<script>
+  var semana   = 1;
+  var historial = [];
+
+  var moMaxMap = {
+    campamento: 25,
+    aldea: 200,
+    pueblo: 1200,
+    ciudad: 7000
+  };
+  var capDefaultMap = {
+    campamento: 200,
+    aldea: 1000,
+    pueblo: 5000,
+    ciudad: 25000
+  };
+
+  function updateCapacidades() {
+    var tipo = document.getElementById('tipo-asent').value;
+    document.getElementById('mo-max').value  = moMaxMap[tipo];
+    document.getElementById('cap-max').value = capDefaultMap[tipo];
+    updateMoBar();
+  }
+
+  function getMoAsignada() {
+    var total = 0;
+    var inputs = document.querySelectorAll('.mo-val');
+    for (var i = 0; i < inputs.length; i++) {
+      total += parseInt(inputs[i].value) || 0;
+    }
+    return total;
+  }
+
+  function updateMoBar() {
+    var moMax   = parseInt(document.getElementById('mo-max').value) || 0;
+    var sold    = parseInt(document.getElementById('soldados').value) || 0;
+    var moAsig  = getMoAsignada();
+    var total   = sold + moAsig;
+    var pct     = moMax > 0 ? Math.min(120, (total / moMax) * 100) : 0;
+    var bar     = document.getElementById('mo-bar');
+    bar.style.width = Math.min(100, pct) + '%';
+    bar.className   = 'mo-bar-inner' + (pct > 100 ? ' danger' : pct > 80 ? ' warn' : '');
+    document.getElementById('mo-bar-text').textContent = total + ' / ' + moMax + ' MO';
+  }
+
+  function addMoRow() {
+    var tbody = document.getElementById('mo-tbody');
+    var tr    = document.createElement('tr');
+    tr.innerHTML =
+      '<td><input type="text" placeholder="Nombre de la estructura"></td>' +
+      '<td><select>' +
+        '<option value="200">Grande (200 MO)</option>' +
+        '<option value="50" selected>Mediana (50 MO)</option>' +
+        '<option value="10">Pequeña (10 MO)</option>' +
+      '</select></td>' +
+      '<td><input type="number" class="mo-val" value="50" min="0" oninput="updateMoBar()"></td>' +
+      '<td><button class="btn-small" onclick="removeRow(this)">✕</button></td>';
+    tbody.appendChild(tr);
+    updateMoBar();
+  }
+
+  function removeRow(btn) {
+    btn.closest('tr').remove();
+    updateMoBar();
+  }
+
+  function calcular() {
+    var pobActual = parseInt(document.getElementById('pob-actual').value) || 0;
+    var capMax    = parseInt(document.getElementById('cap-max').value)    || 0;
+    var hospital  = parseInt(document.getElementById('hospital').value)   || 0;
+    var impMod    = parseInt(document.getElementById('impuestos').value);
+    var mpAli     = parseFloat(document.getElementById('mp-ali').value)   || 0;
+    var moMax     = parseInt(document.getElementById('mo-max').value)     || 0;
+    var soldados  = parseInt(document.getElementById('soldados').value)   || 0;
+    var moAsig    = getMoAsignada();
+
+    // 1. Crecimiento
+    var crecNat   = Math.floor(pobActual * 0.05 * impMod);
+    var crecTotal = crecNat + hospital;
+    var pobBruta  = pobActual + crecTotal;
+    var emigrados = pobBruta > capMax ? pobBruta - capMax : 0;
+    var pobNueva  = Math.min(pobBruta, capMax);
+
+    // 2. Alimentos
+    var aliReq  = (pobNueva / 1000) * 10;
+    var aliNeto = mpAli - aliReq;
+
+    // 3. Escasez
+    var muertes = 0, penProd = 0, pobFinal = pobNueva;
+    if (aliNeto < 0) {
+      var unidades = Math.floor(Math.abs(aliNeto) / 10);
+      muertes  = unidades * 100;
+      penProd  = unidades * 10;
+      pobFinal = Math.max(0, pobNueva - muertes);
+    }
+
+    // 4. MO
+    var moLibre    = moMax - soldados - moAsig;
+    var ejMax      = Math.floor(pobFinal * 0.1);
+    var acelerador = Math.floor(Math.max(0, moLibre) / 50);
+
+    // Textos auxiliares
+    var impTexto  = impMod === 2 ? '🟢 Bajos' : (impMod === 0 ? '🔴 Altos' : '⚪ Normales');
+    var hospNombr = hospital === 0   ? 'Sin Hospital'     :
+                    hospital === 50  ? 'Hospital Pequeño' :
+                    hospital === 150 ? 'Hospital Medio'   : 'Hospital Grande';
+    var aliColor  = aliNeto >= 0 ? 'ok' : 'danger';
+    var moColor   = moLibre < 0 ? 'danger' : (moLibre < 50 ? 'warn' : 'ok');
+
+    // — Crecimiento —
+    document.getElementById('r-crec-nat').textContent   = '+' + crecNat + ' hab.';
+    document.getElementById('r-hosp').textContent       = '+' + hospital + ' hab.';
+    document.getElementById('r-crec-total').textContent = '+' + crecTotal + ' hab.';
+    var rPobNueva = document.getElementById('r-pob-nueva');
+    rPobNueva.textContent = pobNueva.toLocaleString() + ' hab.';
+    if (emigrados > 0) {
+      rPobNueva.innerHTML += ' <span class="tag tag-warn">−' + emigrados + ' emigran</span>';
+    }
+
+    // — Alimentos —
+    document.getElementById('r-ali-req').textContent  = aliReq.toFixed(1) + ' MP';
+    document.getElementById('r-ali-disp').textContent = mpAli.toFixed(1) + ' MP';
+    var rAliNeto = document.getElementById('r-ali-neto');
+    rAliNeto.textContent = (aliNeto >= 0 ? '+' : '') + aliNeto.toFixed(1) + ' MP';
+    rAliNeto.className   = 'result-value big ' + aliColor;
+    document.getElementById('res-alimentos').className = 'result-block ' + aliColor;
+
+    // — Escasez —
+    if (aliNeto < 0) {
+      document.getElementById('res-escasez').style.display = '';
+      document.getElementById('r-deficit').textContent    = Math.abs(aliNeto).toFixed(1) + ' MP';
+      document.getElementById('r-muertes').textContent    = '−' + muertes + ' habitantes';
+      document.getElementById('r-pen-next').textContent   = '−' + penProd + '% a la producción';
+    } else {
+      document.getElementById('res-escasez').style.display = 'none';
+    }
+
+    // — Final —
+    document.getElementById('r-pob-final').textContent = pobFinal.toLocaleString() + ' hab.';
+    document.getElementById('r-cap').textContent       = capMax.toLocaleString() + ' hab.';
+    document.getElementById('r-espacio').textContent   = (capMax - pobFinal).toLocaleString() + ' hab.';
+    document.getElementById('r-ej-max').textContent    = ejMax.toLocaleString() + ' soldados';
+    document.getElementById('res-final').className = 'result-block ' + (aliNeto < 0 ? 'danger' : (emigrados > 0 ? 'warn' : 'ok'));
+
+    // — MO —
+    document.getElementById('r-mo-max').textContent  = moMax.toLocaleString() + ' MO';
+    document.getElementById('r-mo-sold').textContent = '−' + soldados + ' MO';
+    document.getElementById('r-mo-asig').textContent = '−' + moAsig + ' MO';
+    var rMoLibre = document.getElementById('r-mo-libre');
+    rMoLibre.textContent = moLibre.toLocaleString() + ' MO';
+    rMoLibre.className   = 'result-value big ' + moColor;
+
+    if (acelerador > 0 && moLibre > 0) {
+      document.getElementById('r-acelerador-row').style.display = '';
+      document.getElementById('r-acelerador').textContent =
+        '−' + acelerador + ' día(s) de espera / +' + acelerador + ' a la tirada de dados';
+    } else {
+      document.getElementById('r-acelerador-row').style.display = 'none';
+    }
+
+    // — Ficha de texto —
+    var tipoOpt  = document.getElementById('tipo-asent');
+    var tipoText = tipoOpt.options[tipoOpt.selectedIndex].text.split('(')[0].trim();
+    var asigs = [];
+    var filas = document.querySelectorAll('#mo-tbody tr');
+    for (var f = 0; f < filas.length; f++) {
+      var nom = filas[f].querySelector('input[type="text"]');
+      var moV = filas[f].querySelector('.mo-val');
+      var nomVal = nom ? nom.value : '—';
+      var moVal  = moV ? (moV.value || 0) : 0;
+      asigs.push('│    🔹 [−' + moVal + ' MO] en ' + nomVal);
+    }
+
+    document.getElementById('ficha-texto').innerHTML =
+      '<span class="fc">•〘 👥 CENSO POBLACIONAL — SEMANA ' + semana + ' 〙•</span>\n' +
+      '╭▬▬▬▬▬▬▬▬▬▬▬▬▬✧\n' +
+      '│📊 Población Total: ' + pobFinal.toLocaleString() + ' / ' + capMax.toLocaleString() + ' Habitantes\n' +
+      '│   Asentamiento: ' + tipoText + '\n' +
+      '│\n' +
+      '│📈 Crecimiento esta semana: +' + crecTotal + ' hab.\n' +
+      '│   Natural: +' + crecNat + ' | ' + hospNombr + ': +' + hospital + '\n' +
+      '│   Impuestos: ' + impTexto + '\n' +
+      (emigrados > 0 ? '│   ⚠️ ' + emigrados + ' hab. emigraron (capacidad máxima alcanzada)\n' : '') +
+      (muertes > 0   ? '│   💀 ' + muertes + ' hab. fallecidos/desertaron por hambre\n' : '') +
+      '│\n' +
+      '│🛠️ Mano de Obra Total: ' + moMax.toLocaleString() + ' MO\n' +
+      '│\n' +
+      '│📍 Asignación de Obreros:\n' +
+      (asigs.length > 0 ? asigs.join('\n') + '\n' : '') +
+      '│    🔹 [−' + soldados + ' MO] Ejército Activo\n' +
+      '│    🔹 [ ' + Math.max(0, moLibre) + ' MO] Libres / Sin asignar\n' +
+      '│\n' +
+      '│🌾 Consumo de Alimentos: −' + aliReq.toFixed(1) + ' MP\n' +
+      '│   Balance: ' + (aliNeto >= 0 ? '+' : '') + aliNeto.toFixed(1) + ' MP\n' +
+      (penProd > 0 ? '│   ⚠️ Penalización siguiente semana: −' + penProd + '% producción\n' : '') +
+      '│\n' +
+      '│🪖 Ejército máximo permitido: ' + ejMax.toLocaleString() + ' soldados\n' +
+      '╰▬▬▬▬▬▬▬▬▬▬▬▬▬✧';
+
+    // — Historial —
+    historial.push({ semana: semana, pobFinal: pobFinal, aliNeto: aliNeto, moLibre: moLibre, penProd: penProd });
+    renderHistorial();
+
+    // — Mostrar resultados —
+    document.getElementById('results').style.display = '';
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderHistorial() {
+    var ul = document.getElementById('history-list');
+    ul.innerHTML = '';
+    var reversed = historial.slice().reverse();
+    for (var i = 0; i < reversed.length; i++) {
+      var h   = reversed[i];
+      var li  = document.createElement('li');
+      var aliClass = h.aliNeto >= 0 ? 'tag-ok' : 'tag-danger';
+      var aliSign  = h.aliNeto >= 0 ? '+' : '';
+      var penBadge = h.penProd > 0
+        ? '<span class="tag tag-danger">−' + h.penProd + '% prod.</span>'
+        : '';
+      li.innerHTML =
+        '<span class="hist-week">Sem. ' + h.semana + '</span>' +
+        '<span class="hist-pob">' + h.pobFinal.toLocaleString() + ' hab.</span>' +
+        '<span class="tag ' + aliClass + '">Alimento: ' + aliSign + h.aliNeto.toFixed(1) + ' MP</span>' +
+        '<span class="tag tag-info">MO libre: ' + h.moLibre + '</span>' +
+        penBadge;
+      ul.appendChild(li);
+    }
+  }
+
+  function pasarSiguiente() {
+    // Leer la población final limpia del resultado
+    var pobTexto = document.getElementById('r-pob-final').textContent;
+    var pobFinal = parseInt(pobTexto.replace(/[^0-9]/g, '')) || 0;
+    // Leer penalización si hubo escasez visible
+    var escasezVisible = document.getElementById('res-escasez').style.display !== 'none';
+    var pen = 0;
+    if (escasezVisible) {
+      var penTexto = document.getElementById('r-pen-next').textContent;
+      pen = parseInt(penTexto.replace(/[^0-9]/g, '')) || 0;
+    }
+
+    semana++;
+    document.getElementById('week-label').textContent = 'Semana ' + semana;
+    document.getElementById('pob-actual').value = pobFinal;
+    document.getElementById('pen-prod').value   = pen;
+    document.getElementById('mp-ali').value     = '';
+
+    // Ocultar resultados y hacer scroll arriba
+    document.getElementById('results').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetForm() {
+    if (!confirm('¿Reiniciar todo el registro? Se borrarán todas las semanas del historial.')) return;
+    semana    = 1;
+    historial = [];
+
+    document.getElementById('week-label').textContent = 'Semana 1';
+    document.getElementById('tipo-asent').value = 'pueblo';
+    updateCapacidades();
+    document.getElementById('pob-actual').value = 3000;
+    document.getElementById('hospital').value   = '50';
+    document.getElementById('impuestos').value  = '1';
+    document.getElementById('mp-ali').value     = 100;
+    document.getElementById('soldados').value   = 0;
+    document.getElementById('pen-prod').value   = 0;
+    document.getElementById('mo-tbody').innerHTML = '';
+    document.getElementById('history-list').innerHTML = '';
+    document.getElementById('results').style.display = 'none';
+
+    updateMoBar();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function copiarFicha() {
+    var texto = document.getElementById('ficha-texto').innerText;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(function() {
+        var btn = document.querySelector('.btn-copy');
+        var orig = btn.textContent;
+        btn.textContent = '✓ ¡Copiado!';
+        setTimeout(function() { btn.textContent = orig; }, 2000);
+      }).catch(function() {
+        alert('No se pudo copiar automáticamente. Selecciona el texto de la ficha manualmente.');
+      });
+    } else {
+      alert('Tu navegador no soporta copia automática. Selecciona el texto de la ficha manualmente.');
+    }
+  }
+
+  // Inicialización
+  updateCapacidades();
+  document.getElementById('pob-actual').value = 3000;
+  updateMoBar();
+</script>
+</body>
+</html>
